@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Safety First - LAACB Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div class="background-overlay"></div>
+
+        <!-- Left Column: Smartphone Simulator Mockup -->
+        <div class="phone-frame-wrapper">
+            <div class="phone-frame">
+                <div class="phone-notch">
+                    <div class="phone-speaker"></div>
+                    <div class="phone-camera"></div>
+                </div>
+
+                <div class="phone-status-bar">
+                    <div class="status-time" id="statusTime">12:00</div>
+                    <div class="status-icons">
+                        <span id="bleIcon" class="icon-ble disconnected">⚡</span>
+                        <span class="icon-signal">📶</span>
+                        <span class="icon-wifi">📶</span>
+                        <span class="icon-battery">🔋 98%</span>
+                    </div>
+                </div>
+
+                <div class="phone-screen">
+                    <header class="app-header">
+                        <div class="header-logo">
+                            <span class="logo-shield">🛡️</span>
+                        </div>
+                        <h1>WORKER SAFETY FIRST</h1>
+                        <span class="laacb-tag">LAACB PROJECT</span>
+                    </header>
+
+                    <div class="app-body">
+
+                        <!-- 1. Bluetooth Connection Status Card -->
+                        <section class="card ble-card">
+                            <div class="card-header">
+                                <span class="card-icon">🔌</span>
+                                <h2>Bluetooth Device</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="ble-status-row">
+                                    <span class="status-label">Status:</span>
+                                    <span id="bleStatusText" class="status-badge disconnected">🔴 Disconnected</span>
+                                </div>
+                                <div id="bleDeviceInfo" class="device-info-text">No device connected. Pair to monitor safety.</div>
+                                <button id="btnConnectBle" class="btn btn-primary btn-orange">
+                                    <span class="btn-icon">🔗</span> CONNECT BELT
+                                </button>
+                            </div>
+                        </section>
+
+                        <!-- 2. Worker Status Card -->
+                        <section class="card status-card safe" id="statusCard">
+                            <div class="status-card-inner">
+                                <div class="status-indicator-ring">
+                                    <div class="status-ring-pulse"></div>
+                                    <span id="statusEmoji" class="status-large-emoji">🟢</span>
+                                </div>
+                                <h3 id="statusTitle" class="status-title">SAFE</h3>
+                                <p id="statusDesc" class="status-desc">LAACB Active • Monitoring MPU6050</p>
+                            </div>
+                        </section>
+
+                        <!-- 3. GPS Location Card -->
+                        <section class="card location-card">
+                            <div class="card-header">
+                                <span class="card-icon">📍</span>
+                                <h2>Worker GPS Location</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="gps-coordinates">
+                                    <div class="coordinate-item">
+                                        <span class="coord-label">Latitude</span>
+                                        <span id="lblLatitude" class="coord-val">--.------</span>
+                                    </div>
+                                    <div class="coordinate-divider"></div>
+                                    <div class="coordinate-item">
+                                        <span class="coord-label">Longitude</span>
+                                        <span id="lblLongitude" class="coord-val">--.------</span>
+                                    </div>
+                                </div>
+                                <div class="gps-status" id="gpsStatusText">GPS Idle</div>
+                                <a id="btnViewLocation" href="#" target="_blank" class="btn btn-secondary disabled">
+                                    <span class="btn-icon">🗺️</span> VIEW LOCATION
+                                </a>
+                            </div>
+                        </section>
+
+                        <!-- 4. Supervisor Contact Card -->
+                        <section class="card contact-card">
+                            <div class="card-header">
+                                <span class="card-icon">📞</span>
+                                <h2>Emergency Contact</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="supervisor-details">
+                                    <div class="avatar-circle">👤</div>
+                                    <div class="supervisor-info">
+                                        <span class="sup-role">Safety Supervisor</span>
+                                        <span id="lblSupervisorPhone" class="sup-phone">8015642517</span>
+                                    </div>
+                                </div>
+                                <button id="btnCallSupervisor" class="btn btn-danger btn-pulse">
+                                    <span class="btn-icon">📞</span> CALL SUPERVISOR
+                                </button>
+                            </div>
+                        </section>
+
+                        <footer class="app-footer">
+                            <p>© 2026 LAACB Wearables Inc.</p>
+                            <p>Version 2.4.0 • Active System Guard</p>
+                        </footer>
+                    </div>
+                </div>
+
+                <!-- Emergency Fullscreen Alert Overlay -->
+                <div id="emergencyOverlay" class="emergency-overlay hidden">
+                    <div class="emergency-alert-box">
+                        <div class="danger-ring">
+                            <div class="danger-ring-pulse"></div>
+                            <span class="danger-large-icon">⚠</span>
+                        </div>
+                        <h2 class="alert-title">WORKER FALL DETECTED</h2>
+                        <p class="alert-subtitle">Immediate Assistance Required!</p>
+
+                        <div class="alert-details">
+                            <div class="alert-detail-row">
+                                <span>Sensor Event:</span>
+                                <strong>MPU6050 Fall Threshold</strong>
+                            </div>
+                            <div class="alert-detail-row">
+                                <span>Coordinates:</span>
+                                <strong id="alertCoordinates">Retrieving GPS...</strong>
+                            </div>
+                        </div>
+
+                        <div class="alert-actions">
+                            <button id="btnSilenceAlert" class="btn btn-danger-action">
+                                🔇 SILENCE ALARM
+                            </button>
+                            <button id="btnDismissAlert" class="btn btn-secondary-action">
+                                DISMISS STATUS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulated Phone Dialing Overlay -->
+                <div id="dialerOverlay" class="dialer-overlay hidden">
+                    <div class="dialer-content">
+                        <div class="calling-animation">
+                            <div class="caller-avatar">👤</div>
+                            <div class="ripple"></div>
+                            <div class="ripple"></div>
+                        </div>
+                        <h3>Calling Supervisor...</h3>
+                        <p id="dialerPhoneNumber" class="dialer-phone"></p>
+                        <span class="dialer-source" id="dialerSource">Manual SOS Button</span>
+                        <button id="btnHangUp" class="btn-hangup">❌ Hang Up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: ESP32 Hardware & Environmental Simulator -->
+        <div class="simulator-panel">
+            <div class="simulator-header">
+                <h2>🛠️ ESP32 & SENSOR SIMULATOR</h2>
+                <p>Simulate hardware signals & phone triggers</p>
+            </div>
+
+            <div class="simulator-body">
+                <!-- Section A: Bluetooth Status Simulator -->
+                <div class="sim-section">
+                    <h3>📡 Bluetooth BLE Connection</h3>
+                    <p class="sim-help">Mock connection state between ESP32 and phone.</p>
+                    <div class="sim-btn-row">
+                        <button id="simBtnConnect" class="sim-btn sim-btn-green">🔗 Link Device</button>
+                        <button id="simBtnDisconnect" class="sim-btn sim-btn-red">🔌 Sever Link</button>
+                    </div>
+                </div>
+
+                <!-- Section B: ESP32 Message Sender -->
+                <div class="sim-section">
+                    <h3>✉️ Send BLE Message</h3>
+                    <p class="sim-help">Simulate message sent from ESP32 MPU6050 safety belt.</p>
+                    <div class="sim-btn-row">
+                        <button id="simBtnSafe" class="sim-btn sim-btn-blue">🟢 Send "SAFE"</button>
+                        <button id="simBtnFall" class="sim-btn sim-btn-orange">🔴 Send "FALL"</button>
+                    </div>
+                </div>
+
+                <!-- Section C: Accelerometer (Shake Trigger) -->
+                <div class="sim-section">
+                    <h3>📳 Phone Accelerometer</h3>
+                    <p class="sim-help">Simulate worker shaking the phone during an emergency.</p>
+                    <button id="simBtnShake" class="sim-btn sim-btn-shake">👋 Simulate Physical Shake</button>
+                </div>
+
+                <!-- Section D: Supervisor Settings -->
+                <div class="sim-section">
+                    <h3>⚙️ Phone Settings Override</h3>
+                    <div class="sim-input-group">
+                        <label for="simSupervisorPhone">Supervisor Phone Number:</label>
+                        <input type="text" id="simSupervisorPhone" value="8015642517" placeholder="Enter phone number">
+                    </div>
+                    <div class="sim-input-group">
+                        <label for="simLatitude">GPS Mock Latitude:</label>
+                        <input type="number" id="simLatitude" value="37.7749" step="0.0001" placeholder="e.g. 37.7749">
+                    </div>
+                    <div class="sim-input-group">
+                        <label for="simLongitude">GPS Mock Longitude:</label>
+                        <input type="number" id="simLongitude" value="-122.4194" step="0.0001" placeholder="e.g. -122.4194">
+                    </div>
+                    <div class="sim-input-group checkbox-group">
+                        <input type="checkbox" id="simUseRealGps" checked>
+                        <label for="simUseRealGps">Try real browser GPS first</label>
+                    </div>
+                </div>
+
+                <!-- Section E: Hardware Status Monitor -->
+                <div class="sim-section sim-hardware-status">
+                    <h3>📟 ESP32 Wearable Belt Status</h3>
+                    <div class="hw-status-grid">
+                        <div class="hw-item">
+                            <span class="hw-label">MCU:</span>
+                            <span class="hw-value">ESP-WROOM-32</span>
+                        </div>
+                        <div class="hw-item">
+                            <span class="hw-label">MPU6050:</span>
+                            <span id="hwMpuState" class="hw-value state-green">OK</span>
+                        </div>
+                        <div class="hw-item">
+                            <span class="hw-label">Servo Cushion:</span>
+                            <span id="hwServoState" class="hw-value text-muted">RETRACTED</span>
+                        </div>
+                        <div class="hw-item">
+                            <span class="hw-label">Buzzer:</span>
+                            <span id="hwBuzzerState" class="hw-value text-muted">OFF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
